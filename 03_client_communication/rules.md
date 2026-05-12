@@ -1,6 +1,7 @@
 # Client Communication Rules
 
 ## Always
+- Read `agents/[agent-name]/voice.md` before drafting any message — every draft must match that agent's style, phrases, sign-off, and banned words
 - End every message with a single, clear call to action — one ask per message
 - Match channel to situation: texts for quick updates and confirmations; emails for detail, documents, or anything the client will need to reference later
 - Include a draft subject line for every email

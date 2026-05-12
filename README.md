@@ -1,6 +1,6 @@
 # Real Estate Team AI Operating System
 
-A multi-specialist AI system for boutique residential real estate teams. Five specialists, each owning one stage of the workflow, with explicit handoffs between them. Drop this into a Claude project and your whole team works from the same playbook.
+A multi-specialist AI system for boutique residential real estate teams. Five specialists, each owning one stage of the workflow, with explicit handoffs between them. Clone the folder, run Claude Code, and your whole team works from the same playbook.
 
 ---
 
@@ -73,14 +73,66 @@ You do not need to read every file before you start. Start with the Orchestrator
 
 ---
 
+## Testing the Workflow
+
+The `tests/` folder contains 10 sample inbound messages you can paste directly into Claude to verify the system is routing, classifying, and handling requests correctly before using it on real leads.
+
+Each file is a realistic inbound message — varying from crystal-clear buyer leads to highly ambiguous follow-ups. Open any file, copy its contents, and paste it into Claude as if it were a real request.
+
+| What to test | Relevant test files |
+|---|---|
+| Standard routing and qualification | `lead_001`, `lead_003`, `lead_006` |
+| Workflow lookup before routing (possible existing client) | `lead_004`, `lead_010` |
+| Ambiguity and clarification handling | `lead_002`, `lead_007`, `lead_008` |
+| Specialist fit (investor, new construction) | `lead_005`, `lead_006` |
+| Multi-step sequencing (qual → research) | `lead_003`, `lead_009` |
+
+See `tests/README.md` for the full test matrix and what each file is designed to exercise.
+
+---
+
 ## Setup
 
-1. Create a new Claude project
-2. Upload this entire folder as project knowledge
-3. Add this to the project's system prompt:
+### Prerequisite
+Install Claude Code: [claude.ai/code](https://claude.ai/code). You'll need an Anthropic account.
 
-> You are the AI operating system for a boutique residential real estate team. This project contains five specialist folders. Every request starts with the Orchestrator (`00_orchestrator/`). Follow the routing rules and handoff protocols defined in each folder's files. Do not act as a specialist until the Orchestrator has routed the request.
+---
 
-4. Paste any inbound request — lead, research ask, draft needed, deal update — directly into Claude. The Orchestrator will classify it and route it.
+### First-time setup (do this once)
 
-No other setup required. The folders are the system.
+**1. Get the folder**
+Clone or download this repo to your computer.
+
+**2. Create your voice file**
+Your voice file is what the system uses to write emails and texts that sound like you — not like a robot.
+
+- Open `agents/diana/voice.md` to see the format
+- Copy it to `agents/[your-name]/voice.md`
+- Edit it to reflect your own style: how you write, your sign-off, phrases you use, phrases you never use, and 2–3 example messages you've actually sent
+
+Spend 10–15 minutes on this. The better your voice file, the better every draft the system produces.
+
+**3. Set yourself as the current agent**
+Copy the example file and fill in your name:
+```
+cp example.CURRENT_AGENT.md CURRENT_AGENT.md
+```
+Then open `CURRENT_AGENT.md` and set the `Agent:` field to your name:
+```
+Agent: Diana
+```
+Save the file.
+
+---
+
+### Starting a session (do this each time)
+
+**4. Open a terminal in the folder and run:**
+```
+claude
+```
+
+**5. Paste any inbound request**
+Voicemail notes, a forwarded email, a deal update, a Slack message from your team — paste it in as-is. The system will classify it, route it, create the workflow record, and tell you exactly what to do next.
+
+To switch to a different agent's voice mid-session, just say so in the conversation: "Switch to [name] for this one." Claude will use their voice file from that point forward.
