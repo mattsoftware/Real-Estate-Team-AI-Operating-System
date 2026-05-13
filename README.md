@@ -29,6 +29,8 @@ INBOUND REQUEST
 
 The Orchestrator reads every inbound request and routes it to the right specialist. Each specialist produces a defined output and returns it. For multi-step work (e.g., research then draft an email), the Orchestrator sequences the handoffs.
 
+Every workflow also has an `action_register.md` file. This is the single source of truth for open and completed follow-up, so asking "what needs to be done?" should always be answerable from one place.
+
 ---
 
 ## Typical Request Flows
@@ -73,6 +75,21 @@ You do not need to read every file before you start. Start with the Orchestrator
 
 ---
 
+## Workflow Records
+
+Each client or deal gets a folder under `workflows/`. The key files are:
+
+| File | Purpose |
+|------|---------|
+| `status.md` | Current stage, active specialist, open flags, and next action summary |
+| `action_register.md` | Open and completed actions with owner, source, timing, and outcome |
+| `audit_log.md` | Chronological record of state-changing routing, outputs, agent decisions, and updates |
+| `NN-short-summary.md` | Numbered specialist outputs saved as the workflow progresses |
+
+Read-only workflow requests do not write to the audit log. Asking for current todos, open flags, status summaries, or the last saved draft should just read the workflow and answer. Creating new work from the workflow state, routing new information, recording a decision, or changing an action/status does write to the audit log.
+
+---
+
 ## Testing the Workflow
 
 The `tests/` folder contains 10 sample inbound messages you can paste directly into Claude to verify the system is routing, classifying, and handling requests correctly before using it on real leads.
@@ -103,14 +120,17 @@ Install Claude Code: [claude.ai/code](https://claude.ai/code). You'll need an An
 **1. Get the folder**
 Clone or download this repo to your computer.
 
-**2. Create your voice file**
-Your voice file is what the system uses to write emails and texts that sound like you — not like a robot.
+**2. Create your agent card and voice file**
+Your agent card is what the system uses for your professional facts: name, contact details, service area, hours, qualifications, and bio. Your voice file is what the system uses to write emails and texts that sound like you — not like a robot.
 
-- Open `agents/diana/voice.md` to see the format
-- Copy it to `agents/[your-name]/voice.md`
+- Open `agents/_template/agent_card.md` and `agents/diana/voice.md` to see the formats
+- Copy `agents/_template/agent_card.md` to `agents/[your-name]/agent_card.md`
+- Copy `agents/diana/voice.md` to `agents/[your-name]/voice.md`
 - Edit it to reflect your own style: how you write, your sign-off, phrases you use, phrases you never use, and 2–3 example messages you've actually sent
 
-Spend 10–15 minutes on this. The better your voice file, the better every draft the system produces.
+Spend 10–15 minutes on this. The better your agent card and voice file, the better every draft the system produces.
+
+Update this file over time. If messages are being created you do not like add them in this file as an anti-pattern. Better content here with good examples and examples you dont like will improve the output of the system.
 
 **3. Set yourself as the current agent**
 Copy the example file and fill in your name:
@@ -132,7 +152,17 @@ Save the file.
 claude
 ```
 
+NOTE: if you are already running claude you can simply type `/new` into the claude console to start a fresh transaction.
+
 **5. Paste any inbound request**
 Voicemail notes, a forwarded email, a deal update, a Slack message from your team — paste it in as-is. The system will classify it, route it, create the workflow record, and tell you exactly what to do next.
 
-To switch to a different agent's voice mid-session, just say so in the conversation: "Switch to [name] for this one." Claude will use their voice file from that point forward.
+To switch to a different agent mid-session, just say so in the conversation: "Switch to [name] for this one." Claude will use their agent card and voice file from that point forward.
+
+You can chat about the current workflow as you go. For example try these phrases:
+- Give me the highest priority tasks that both myself and the client need to complete.
+- What was the last email or text message I sent to the client?
+- Summarise the entire transaction for me to review.
+- What date did we receive the Pre-Approval letter?
+
+Those review-style requests read from the workflow without changing the audit log. New drafts, new inbound updates, decisions, document status changes, and action changes are recorded.

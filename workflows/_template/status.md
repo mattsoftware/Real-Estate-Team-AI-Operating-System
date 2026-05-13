@@ -32,3 +32,15 @@
 **Who:** [agent / system]
 **What:** [specific action]
 **By when:** [date/time or ASAP]
+
+See `action_register.md` for the complete open and completed action list.
+
+---
+
+## Step Outputs
+
+Numbered output files produced for this workflow. Add a row each time a specialist completes a step.
+
+| File | Specialist | Summary |
+|------|-----------|---------|
+| _(none yet)_ | | |

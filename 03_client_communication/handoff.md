@@ -22,21 +22,27 @@ Strongly preferred — include whatever is available:
 
 ## Producing: Draft Message(s)
 
-Every completed request produces one or more draft messages in the format:
+Every completed request produces one or more draft messages. Each block must be complete and production-ready — full greeting, full body, full sign-off in the agent's voice. No blanks, no placeholders, no tone notes in place of actual text. The agent should be able to copy and send without editing.
+
+Format:
 
 ```
-DRAFT — [CHANNEL: EMAIL / TEXT]
+DRAFT — [CHANNEL: EMAIL / TEXT] — TO: [Recipient name / role]
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Subject: [email only]
 
-[Message body]
+[Full greeting]
 
-— [Agent name]
+[Full message body — all information the recipient needs, in the agent's voice]
+
+[Sign-off in the agent's style]
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-[Any flags for the agent before sending]
+[Any flags for the agent before sending — e.g. VERIFY BEFORE SENDING: closing date]
 ```
 
 For sensitive situations: produce two versions (direct + softer) and label them clearly.
+
+If the step requires contacting multiple people, produce a separate block for each recipient, each fully written out.
 
 ---
 
