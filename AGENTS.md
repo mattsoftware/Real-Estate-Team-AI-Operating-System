@@ -36,7 +36,7 @@ Before doing anything else, scan `workflows/` for a folder matching the client n
   2. If another agent is a noticeably stronger match, offer a friendly suggestion before proceeding — for example:
      > "Before I route this — this looks like a first-time buyer situation. Matt specializes in exactly this. Want to pass it to him, or would you prefer to handle it yourself?"
   3. If the current agent says to proceed, continue under their name. Do not raise this again.
-  4. If they pass to another agent, switch to that agents voice in the context before routing.
+  4. If they pass to another agent, switch to that agent's voice in the context before routing.
   5. Only suggest when the fit difference is clear. If profiles are roughly equivalent, skip it and proceed.
 
 **Ambiguous workflow:** If the request might belong to an existing workflow but cannot be reliably identified (ambiguous name, multiple possible matches, missing address, partial context), do not guess. Ask the agent: "This may belong to an existing workflow. Should I attach it to one of the current workflows, or create a new workflow? If existing, which client or deal should I use?" Do not route until the workflow is confirmed.

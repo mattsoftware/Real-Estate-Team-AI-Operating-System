@@ -11,7 +11,7 @@
 
 **Draft — Text:**
 
-> Marcus — it's Diana with [Team Name]. Got your voicemail about Travis Heights. Love that area for families. Quick question: are you looking to be in by a specific date, or more flexible on timing? That'll help me point you in the right direction.
+> Marcus — it's Diana Ramirez. Got your voicemail about Travis Heights. Quick question: are you looking to be in by a specific date, or more flexible on timing? That'll help me point you in the right direction.
 
 ---
 
@@ -85,7 +85,7 @@ Subject: Shoal Creek update — want to talk today?
 
 Subject: Inspection results — here's what I think
 
-> Hi [First names],
+> Hi Claire and Ben,
 >
 > Got the full inspection report this morning. Overall the house is in solid shape — the inspector flagged a few minor items I'll send over, and one bigger one I want to walk you through.
 >

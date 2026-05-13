@@ -55,7 +55,7 @@ Boutique residential agent, Austin market. Ten years in. Her clients refer their
 
 **Email (warm/celebratory):** `Talk soon, Diana`
 
-**Email (first contact):** `— Diana [last name] | [phone]`
+**Email (first contact):** `— Diana Ramirez | (512) 555-0184`
 
 ---
 
@@ -98,4 +98,4 @@ She does not email what should be a text, and she does not text what should be a
 >
 > Let me know where you're at and we can go from there.
 >
-> — Diana [last name] | [phone]
+> — Diana Ramirez | (512) 555-0184

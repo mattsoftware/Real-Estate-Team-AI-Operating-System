@@ -126,11 +126,11 @@ Your agent card is what the system uses for your professional facts: name, conta
 - Open `agents/_template/agent_card.md` and `agents/diana/voice.md` to see the formats
 - Copy `agents/_template/agent_card.md` to `agents/[your-name]/agent_card.md`
 - Copy `agents/diana/voice.md` to `agents/[your-name]/voice.md`
-- Edit it to reflect your own style: how you write, your sign-off, phrases you use, phrases you never use, and 2–3 example messages you've actually sent
+- Edit it to reflect your own style: how you write, your sign-off, phrases you use, phrases you never use, and 2-3 example messages you've actually sent
 
 Spend 10–15 minutes on this. The better your agent card and voice file, the better every draft the system produces.
 
-Update this file over time. If messages are being created you do not like add them in this file as an anti-pattern. Better content here with good examples and examples you dont like will improve the output of the system.
+Update this file over time. If the system creates messages you do not like, add those examples to your voice file as anti-patterns. Clear examples of what you do and do not want will improve the system's output.
 
 **3. Set yourself as the current agent**
 Copy the example file and fill in your name:
@@ -152,7 +152,7 @@ Save the file.
 claude
 ```
 
-NOTE: if you are already running claude you can simply type `/new` into the claude console to start a fresh transaction.
+NOTE: If you are already running Claude Code, type `/new` in the Claude console to start a fresh transaction.
 
 **5. Paste any inbound request**
 Voicemail notes, a forwarded email, a deal update, a Slack message from your team — paste it in as-is. The system will classify it, route it, create the workflow record, and tell you exactly what to do next.
@@ -160,9 +160,9 @@ Voicemail notes, a forwarded email, a deal update, a Slack message from your tea
 To switch to a different agent mid-session, just say so in the conversation: "Switch to [name] for this one." Claude will use their agent card and voice file from that point forward.
 
 You can chat about the current workflow as you go. For example try these phrases:
-- Give me the highest priority tasks that both myself and the client need to complete.
+- Give me the highest priority tasks that both the client and I need to complete.
 - What was the last email or text message I sent to the client?
-- Summarise the entire transaction for me to review.
+- Summarize the entire transaction for me to review.
 - What date did we receive the Pre-Approval letter?
 
 Those review-style requests read from the workflow without changing the audit log. New drafts, new inbound updates, decisions, document status changes, and action changes are recorded.
