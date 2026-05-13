@@ -1,168 +1,289 @@
 # Real Estate Team AI Operating System
 
-A multi-specialist AI system for boutique residential real estate teams. Five specialists, each owning one stage of the workflow, with explicit handoffs between them. Clone the folder, run Claude Code, and your whole team works from the same playbook.
+This is a multi-folder AI operating system for Diana's four-person boutique residential real estate team in Austin. It is not a software app. The folder structure, instructions, examples, and handoff files are the system.
+
+The goal is simple: paste any inbound real estate request into Claude, and the system routes it to the right specialist, creates or updates the workflow record, and tells the agent exactly what to do next.
+
+The system is most powerful when run through Claude Cowork or Claude Code. In that mode, Claude can read and write the local folder structure directly, so `workflows/` becomes persistent memory for client interactions, routing decisions, draft history, action items, and deal status over time.
 
 ---
 
-## Architecture
+## System Architecture
+
+Every request starts with the Orchestrator. The Orchestrator decides which specialist should handle the request, packages the context, reads that specialist's handoff protocol, and routes the work. Specialist output returns to the Orchestrator before anything moves to the next specialist or back to the agent.
 
 ```
-INBOUND REQUEST
-      │
-      ▼
-┌─────────────────┐
-│  00_ORCHESTRATOR │  ← Every request starts here
-└────────┬────────┘
-         │
-         ├──────────────► 01_LEAD_QUALIFIER
-         │                      └── Qualified Lead Card ──► back to Orchestrator
-         │
-         ├──────────────► 02_PROPERTY_RESEARCH
-         │                      └── Research Brief ──────► back to Orchestrator
-         │
-         ├──────────────► 03_CLIENT_COMMUNICATION
-         │                      └── Draft Message ────────► agent reviews & sends
-         │
-         └──────────────► 04_TRANSACTION_COORDINATOR
-                                └── Status Report / Alert ► back to Orchestrator
+                         INBOUND REQUEST
+                                │
+                                ▼
+                    ┌─────────────────────────┐
+                    │     00_orchestrator     │
+                    │   classify + sequence   │
+                    └────────────┬────────────┘
+                                 │
+        ┌────────────────────────┼────────────────────────┐
+        │                        │                        │
+        ▼                        ▼                        ▼
+┌─────────────────────┐ ┌─────────────────────┐ ┌─────────────────────┐
+│ 01_lead_qualifier   │ │ 02_property_research│ │ 03_client_comm      │
+│ Qualified Lead Card │ │ Research Brief      │ │ Draft Message       │
+└──────────┬──────────┘ └──────────┬──────────┘ └──────────┬──────────┘
+           │                       │                       │
+           └───────────┬───────────┴───────────┬───────────┘
+                       │                       │
+                       ▼                       ▼
+              ┌─────────────────────┐ ┌─────────────────────┐
+              │ 04_transaction      │ │ workflows/[client]  │
+              │ coordinator         │ │ status + actions    │
+              │ Deal Status/Alert   │ │ audit + outputs     │
+              └─────────────────────┘ └─────────────────────┘
 ```
 
-The Orchestrator reads every inbound request and routes it to the right specialist. Each specialist produces a defined output and returns it. For multi-step work (e.g., research then draft an email), the Orchestrator sequences the handoffs.
+Each specialist folder contains the same four files:
 
-Every workflow also has an `action_register.md` file. This is the single source of truth for open and completed follow-up, so asking "what needs to be done?" should always be answerable from one place.
-
----
-
-## Typical Request Flows
-
-**New buyer lead comes in:**
-Orchestrator → Lead Qualifier → [Qualified Lead Card] → Orchestrator → (if property flagged) Property Research → [Research Brief] → Orchestrator → Client Communication → [Draft follow-up to buyer]
-
-**Agent needs research on a specific property:**
-Orchestrator → Property Research → [Research Brief] → Orchestrator → Client Communication → [Draft email to client with findings]
-
-**Deal goes under contract:**
-Orchestrator → Transaction Coordinator → [Deadline tracker + document checklist]
-
-**Issue surfaces mid-deal (inspection, financing delay):**
-Orchestrator → Transaction Coordinator (for deal facts) → Orchestrator → Client Communication → [Draft response to client]
+| File | What it does |
+|------|--------------|
+| `identity.md` | Defines the specialist's role, what they own, and what they do not own |
+| `rules.md` | Lists operating rules, required checks, and things the specialist must never do |
+| `examples.md` | Shows realistic examples of that specialist in action |
+| `handoff.md` | Defines what the specialist needs to receive, what it produces, and what it passes back |
 
 ---
 
-## Onboarding a New Team Member
+## Folder Reference
 
-Day one, in this order:
+| Folder | Specialist | Use it for |
+|--------|------------|------------|
+| `00_orchestrator/` | Router | Every inbound request starts here |
+| `01_lead_qualifier/` | Lead Qualifier | New prospects, referrals, first contact, buyer/seller qualification |
+| `02_property_research/` | Property Researcher | Specific addresses, neighborhoods, comps, school context, market questions |
+| `03_client_communication/` | Client Communication | Drafting emails, texts, follow-ups, and client-facing responses |
+| `04_transaction_coordinator/` | Transaction Coordinator | Active deals, deadlines, documents, contingencies, closing checklists |
 
-1. **Read this README** — understand the five specialists and what each one owns (15 min)
-2. **Read `00_orchestrator/identity.md`** — understand how requests flow into the system (5 min)
-3. **Read the `identity.md` in your most-used specialist folder** — know what that specialist owns (5 min)
-4. **Read that specialist's `examples.md`** — see the system in action (10 min)
-5. **Do one real task** — take an actual lead or deal situation and run it through the system
-
-You do not need to read every file before you start. Start with the Orchestrator and the specialist closest to your current work. Read the others as you need them.
+The root `AGENTS.md` file is the operating manual Claude follows. The README is the human onboarding guide.
 
 ---
 
-## Specialist Reference
+## How A Typical Request Flows
 
-| Folder | Specialist | Owns |
-|--------|-----------|------|
-| `00_orchestrator/` | The Router | Reads every request, routes to the right specialist |
-| `01_lead_qualifier/` | The Qualifier | Turns raw leads into Qualified Lead Cards |
-| `02_property_research/` | The Researcher | Turns addresses into client-ready Research Briefs |
-| `03_client_communication/` | The Writer | Drafts all client-facing messages in the agent's voice |
-| `04_transaction_coordinator/` | The Coordinator | Tracks every live deal from contract to close |
+### New Buyer Lead
+
+1. Agent pastes a voicemail, email, web form, or note into Claude.
+2. `00_orchestrator/` checks whether this belongs to an existing workflow.
+3. If it is new, Claude creates a workflow folder from `workflows/_template/`.
+4. The Orchestrator routes the request to `01_lead_qualifier/`.
+5. Lead Qualifier produces a Qualified Lead Card.
+6. The Orchestrator saves the output, updates the workflow, and lists the agent's next action.
+7. If research or a follow-up message is needed, the Orchestrator routes the next step to `02_property_research/` or `03_client_communication/`.
+
+### Property Research Request
+
+1. Agent pastes an address, neighborhood, or market question.
+2. `00_orchestrator/` matches the request to the right workflow or asks where it belongs.
+3. The Orchestrator routes to `02_property_research/` with the address, client priorities, budget, and known constraints.
+4. Property Research produces a Research Brief.
+5. The Orchestrator saves the brief and, if needed, routes to `03_client_communication/` to draft a client-ready follow-up.
+
+### Active Deal Update
+
+1. Agent pastes a contract update, deadline question, document status, or closing issue.
+2. `00_orchestrator/` attaches the update to the correct workflow.
+3. The Orchestrator routes to `04_transaction_coordinator/`.
+4. Transaction Coordinator produces a Deal Status Report or urgent alert.
+5. If a client update is needed, the Orchestrator routes the facts to `03_client_communication/`.
 
 ---
 
 ## Workflow Records
 
-Each client or deal gets a folder under `workflows/`. The key files are:
+Every lead or deal gets a folder under `workflows/`. This prevents important details from living only in a chat thread.
 
 | File | Purpose |
 |------|---------|
-| `status.md` | Current stage, active specialist, open flags, and next action summary |
-| `action_register.md` | Open and completed actions with owner, source, timing, and outcome |
-| `audit_log.md` | Chronological record of state-changing routing, outputs, agent decisions, and updates |
-| `NN-short-summary.md` | Numbered specialist outputs saved as the workflow progresses |
+| `status.md` | Current stage, assigned specialist, last action, next action, and open flags |
+| `action_register.md` | Single source of truth for open and completed tasks |
+| `audit_log.md` | Chronological trail of state-changing requests, routing, outputs, and decisions |
+| `NN-short-summary.md` | Numbered specialist outputs created as the workflow progresses |
 
-Read-only workflow requests do not write to the audit log. Asking for current todos, open flags, status summaries, or the last saved draft should just read the workflow and answer. Creating new work from the workflow state, routing new information, recording a decision, or changing an action/status does write to the audit log.
+Read-only questions do not update the workflow. For example, "What are my open tasks?" reads from `action_register.md` and answers without changing files.
 
----
-
-## Testing the Workflow
-
-The `tests/` folder contains 10 sample inbound messages you can paste directly into Claude to verify the system is routing, classifying, and handling requests correctly before using it on real leads.
-
-Each file is a realistic inbound message — varying from crystal-clear buyer leads to highly ambiguous follow-ups. Open any file, copy its contents, and paste it into Claude as if it were a real request.
-
-| What to test | Relevant test files |
-|---|---|
-| Standard routing and qualification | `lead_001`, `lead_003`, `lead_006` |
-| Workflow lookup before routing (possible existing client) | `lead_004`, `lead_010` |
-| Ambiguity and clarification handling | `lead_002`, `lead_007`, `lead_008` |
-| Specialist fit (investor, new construction) | `lead_005`, `lead_006` |
-| Multi-step sequencing (qual → research) | `lead_003`, `lead_009` |
-
-See `tests/README.md` for the full test matrix and what each file is designed to exercise.
+State-changing work does update the workflow. Examples include creating a draft, routing new client information, recording a document status, adding an action, or marking an action complete.
 
 ---
 
-## Setup
+## Setup Before Using This In Claude
 
-### Prerequisite
-Install Claude Code: [claude.ai/code](https://claude.ai/code). You'll need an Anthropic account.
+### Option A: Claude Cowork / Existing Folder Project
 
----
+Use this if you want the full system through Claude Cowork: Claude reads and writes the actual folder structure, so workflow records become persistent memory.
 
-### First-time setup (do this once)
+Repository:
 
-**1. Get the folder**
-Clone or download this repo to your computer.
-
-**2. Create your agent card and voice file**
-Your agent card is what the system uses for your professional facts: name, contact details, service area, hours, qualifications, and bio. Your voice file is what the system uses to write emails and texts that sound like you — not like a robot.
-
-- Open `agents/_template/agent_card.md` and `agents/diana/voice.md` to see the formats
-- Copy `agents/_template/agent_card.md` to `agents/[your-name]/agent_card.md`
-- Copy `agents/diana/voice.md` to `agents/[your-name]/voice.md`
-- Edit it to reflect your own style: how you write, your sign-off, phrases you use, phrases you never use, and 2-3 example messages you've actually sent
-
-Spend 10–15 minutes on this. The better your agent card and voice file, the better every draft the system produces.
-
-Update this file over time. If the system creates messages you do not like, add those examples to your voice file as anti-patterns. Clear examples of what you do and do not want will improve the system's output.
-
-**3. Set yourself as the current agent**
-Copy the example file and fill in your name:
+```text
+https://github.com/mattsoftware/Real-Estate-Team-AI-Operating-System
 ```
+
+1. Clone the GitHub repository to your computer.
+2. Open Claude Cowork.
+3. Create a new project.
+4. Choose the option to use an existing folder.
+5. Select the cloned `Real-Estate-Team-AI-Operating-System` folder.
+6. Open `AGENTS.md`, copy the full contents, and paste them into the Claude Cowork project's `Instructions` section.
+7. Claude will use the local repository folder as the live working folder. The pasted instructions are important to get started correctly.
+
+Then set up the active agent:
+
+8. Create one agent profile for each person on the team:
+   - Copy `agents/_template/agent_card.md` to `agents/[agent-name]/agent_card.md`
+   - Copy `agents/_template/voice.md` to `agents/[agent-name]/voice.md`
+   - Edit both files for that agent
+9. Create `CURRENT_AGENT.md` from `example.CURRENT_AGENT.md`.
+10. Fill in the `Agent:` field with the agent using the system.
+
+When you paste a real inbound request, Claude can create workflow folders, append to audit logs, update status files, maintain action registers, and preserve client/deal context across interactions.
+
+### Option B: Claude Code Terminal
+
+Use this if you prefer to run Claude Code from a terminal instead of opening an existing-folder project.
+
+This is also a fully realized version of the system because Claude can read and write the local repo directly.
+
+1. Install Claude Code from `claude.ai/code`.
+2. Clone or download this repo.
+3. Open a terminal in the repo folder.
+4. Create agent profiles as described above.
+5. Copy the current-agent example:
+
+```bash
 cp example.CURRENT_AGENT.md CURRENT_AGENT.md
 ```
-Then open `CURRENT_AGENT.md` and set the `Agent:` field to your name:
-```
+
+6. Open `CURRENT_AGENT.md` and set the agent for the session:
+
+```text
 Agent: Diana
 ```
-Save the file.
 
----
+7. Run:
 
-### Starting a session (do this each time)
-
-**4. Open a terminal in the folder and run:**
-```
+```bash
 claude
 ```
 
-NOTE: If you are already running Claude Code, type `/new` in the Claude console to start a fresh transaction.
+Claude Code reads `AGENTS.md` automatically.
 
-**5. Paste any inbound request**
-Voicemail notes, a forwarded email, a deal update, a Slack message from your team — paste it in as-is. The system will classify it, route it, create the workflow record, and tell you exactly what to do next.
+---
 
-To switch to a different agent mid-session, just say so in the conversation: "Switch to [name] for this one." Claude will use their agent card and voice file from that point forward.
+## Creating An Agent Profile
 
-You can chat about the current workflow as you go. For example try these phrases:
-- Give me the highest priority tasks that both the client and I need to complete.
-- What was the last email or text message I sent to the client?
-- Summarize the entire transaction for me to review.
-- What date did we receive the Pre-Approval letter?
+Every outbound draft depends on the active agent's profile. Do this before using the system with real clients.
 
-Those review-style requests read from the workflow without changing the audit log. New drafts, new inbound updates, decisions, document status changes, and action changes are recorded.
+### Agent Card
+
+`agent_card.md` stores factual professional details:
+
+- Name and display name
+- Contact details
+- Market and service area
+- Availability
+- Specializations
+- License/designation details
+- Short professional bio
+
+### Voice File
+
+`voice.md` stores communication style:
+
+- How the agent writes texts and emails
+- Phrases the agent uses
+- Phrases the agent never uses
+- Sign-offs
+- Channel preferences
+- Example messages
+
+The better the voice file, the better the client drafts. Add examples over time, especially drafts the agent dislikes, so Claude learns the anti-patterns.
+
+---
+
+## Onboarding A New Team Member In One Day
+
+Give the new agent this repo and have them follow this order.
+
+### First 30 Minutes
+
+1. Read this README.
+2. Read `AGENTS.md`.
+3. Read `00_orchestrator/identity.md` and `00_orchestrator/handoff.md`.
+
+### Next 30 Minutes
+
+4. Read the specialist folder closest to their work:
+   - New leads: `01_lead_qualifier/`
+   - Research and comps: `02_property_research/`
+   - Emails and texts: `03_client_communication/`
+   - Contracts and closings: `04_transaction_coordinator/`
+5. Read that folder's `examples.md`.
+
+### Setup
+
+6. Create their `agents/[agent-name]/agent_card.md`.
+7. Create their `agents/[agent-name]/voice.md`.
+8. Set `CURRENT_AGENT.md` to their name.
+
+### Practice
+
+9. Open `tests/README.md`.
+10. Paste one test lead into Claude.
+11. Confirm Claude:
+    - Identifies the workflow
+    - Routes through `00_orchestrator/`
+    - Uses the correct specialist
+    - Produces a clear next action
+    - Updates workflow files only when the request changes state
+
+After that, the agent can use the system on real inbound requests.
+
+---
+
+## Testing The Workflow
+
+The `tests/` folder contains 10 sample inbound messages. Use them before real client work.
+
+| What to test | Relevant files |
+|--------------|----------------|
+| Standard lead qualification | `lead_001`, `lead_003`, `lead_006` |
+| Workflow lookup before routing | `lead_004`, `lead_010` |
+| Ambiguity and clarification | `lead_002`, `lead_007`, `lead_008` |
+| Agent fit suggestions | `lead_005`, `lead_006` |
+| Multi-step sequencing | `lead_003`, `lead_009` |
+
+---
+
+## Daily Use
+
+Start each session by confirming `CURRENT_AGENT.md` is set to the right agent.
+
+Then paste the inbound request as-is:
+
+- Voicemail summary
+- Forwarded email
+- Website inquiry
+- Agent note
+- Deal update
+- Document/deadline question
+- Draft request
+
+Claude will classify it, route it, maintain the workflow record, and end with `AGENT ACTION REQUIRED`.
+
+You can also ask read-only questions, such as:
+
+- What are the highest priority open tasks?
+- Show me the last draft for this client.
+- Summarize the current transaction status.
+- What documents are still missing?
+
+---
+
+## Privacy Note
+
+`CURRENT_AGENT.md` and Claude local settings are ignored by git by default. Local agent profiles and live workflow folders may contain client details, personal contact information, and active transaction notes, so do not commit them to a public repo unless they are intentionally sanitized examples. The tracked `agents/diana/` files are sample persona files for the brief.
